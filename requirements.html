@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meesho SEPM — Requirement Analysis</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.page-hero {
+  background: linear-gradient(135deg, rgba(231,29,54,0.08), rgba(185,18,38,0.06));
+  border-bottom: 1px solid rgba(231,29,54,0.1);
+  padding: 60px 48px;
+}
+.page-hero-inner { max-width: 1200px; margin: 0 auto; }
+.page-hero h1 { font-family: var(--font-head); font-size: clamp(36px,5vw,64px); font-weight: 900; margin-bottom: 16px; }
+.page-hero p { font-size: 18px; color: var(--text2); max-width: 600px; line-height: 1.7; }
+
+.req-intro-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  margin-bottom: 56px;
+}
+.info-card {
+  background: var(--glass);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius);
+  padding: 36px;
+  box-shadow: var(--shadow);
+}
+.info-card h3 { font-family: var(--font-body); font-size: 20px; font-weight: 700; margin-bottom: 14px; }
+.info-card p { font-size: 15px; color: var(--text2); line-height: 1.7; }
+
+/* Types grid */
+.req-types-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  margin-bottom: 56px;
+}
+.req-type-card {
+  background: var(--glass);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.req-type-header {
+  padding: 28px 32px 20px;
+  border-bottom: 1px solid rgba(231,29,54,0.08);
+}
+.req-type-header h3 { font-family: var(--font-body); font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+.req-type-header p { font-size: 14px; color: var(--text2); }
+.req-type-body { padding: 24px 32px; }
+
+.example-box {
+  background: linear-gradient(135deg, rgba(255,107,129,0.08), rgba(231,29,54,0.06));
+  border: 1px solid rgba(255,107,129,0.2);
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin: 16px 0;
+}
+.example-box strong {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--mint);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+.example-box ul { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.example-box li { font-size: 14px; color: var(--text2); padding-left: 16px; position: relative; }
+.example-box li::before { content: '→'; position: absolute; left: 0; color: var(--mint); font-size: 12px; top: 2px; }
+
+/* SRS section */
+.srs-structure {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 32px;
+}
+.srs-item {
+  background: var(--glass);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-sm);
+  padding: 20px 24px;
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  gap: 16px;
+  align-items: start;
+  box-shadow: 0 4px 16px rgba(231,29,54,0.06);
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+.srs-item:hover { transform: translateX(6px); box-shadow: var(--shadow); }
+.srs-num {
+  width: 40px; height: 40px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-head);
+  font-size: 16px;
+  font-weight: 800;
+  color: #fff;
+}
+.srs-item h4 { font-family: var(--font-body); font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+.srs-item p { font-size: 14px; color: var(--text2); line-height: 1.6; }
+
+.importance-grid {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 16px;
+  margin-top: 32px;
+}
+.imp-card {
+  background: var(--glass);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-sm);
+  padding: 24px;
+  text-align: center;
+  box-shadow: var(--shadow);
+  transition: transform 0.3s;
+}
+.imp-card:hover { transform: translateY(-4px); }
+.imp-card .imp-icon { font-size: 32px; margin-bottom: 12px; display: block; }
+.imp-card h4 { font-family: var(--font-body); font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+.imp-card p { font-size: 13px; color: var(--text2); line-height: 1.6; }
+
+@media(max-width:768px){
+  .page-hero{padding:40px 20px;}
+  .req-intro-grid,.req-types-grid{grid-template-columns:1fr;}
+  .importance-grid{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+<div class="bg-blobs">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+</div>
+
+<nav class="navbar">
+  <a href="SEPM.html" class="nav-brand">
+    <div class="nav-brand-icon">🛍️</div>
+    <span class="nav-brand-text">Meesho SEPM</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="SEPM.html">🏠 Home</a></li>
+    <li><a href="requirements.html">📋 Requirements</a></li>
+    <li><a href="scheduling.html">📅 Scheduling</a></li>
+    <li><a href="uml.html">🔷 UML</a></li>
+    <li><a href="testing.html">🧪 Testing</a></li>
+  </ul>
+  <button id="dmToggle" class="btn btn-glass" style="padding:8px 14px;font-size:16px;">🌙</button>
+</nav>
+
+<div class="page-hero">
+  <div class="page-hero-inner">
+    <div class="section-badge">📋 Requirement Analysis</div>
+    <h1>Requirements &amp; <span class="gradient-text">SRS</span></h1>
+    <p>Understanding what users and stakeholders need before writing a single line of code — the foundation of successful software development.</p>
+  </div>
+</div>
+
+<!-- WHAT ARE REQUIREMENTS -->
+<section class="section">
+  <div class="section-badge">🔍 01 — Foundation</div>
+  <h2 class="section-title">What are <span class="gradient-text">Requirements?</span></h2>
+  <p class="section-subtitle">Requirements define what a software system must do and the constraints it must operate within.</p>
+
+  <div class="req-intro-grid reveal">
+    <div class="info-card">
+      <div class="icon-box icon-box-cyan">📌</div>
+      <h3>Definition</h3>
+      <p>A software requirement is a description of the features and functions that a system must provide. Requirements capture the needs of stakeholders — what the system should do, how it should perform, and what constraints it must operate within.</p>
+      <div class="highlight-box">For Meesho: Requirements include features like user login, product search, add to cart, make payment, track orders, and admin management tools.</div>
+    </div>
+    <div class="info-card">
+      <div class="icon-box icon-box-violet">🎯</div>
+      <h3>Why Requirements Matter</h3>
+      <p>Poor or incomplete requirements are the #1 cause of software project failures. Well-defined requirements:</p>
+      <ul style="list-style:none;margin-top:12px;display:flex;flex-direction:column;gap:10px;">
+        <li style="display:flex;gap:10px;font-size:15px;color:var(--text2);align-items:flex-start;"><span style="color:var(--violet)">✓</span> Ensure developers build the RIGHT product</li>
+        <li style="display:flex;gap:10px;font-size:15px;color:var(--text2);align-items:flex-start;"><span style="color:var(--violet)">✓</span> Provide a clear baseline for testing</li>
+        <li style="display:flex;gap:10px;font-size:15px;color:var(--text2);align-items:flex-start;"><span style="color:var(--violet)">✓</span> Reduce costly rework and scope creep</li>
+        <li style="display:flex;gap:10px;font-size:15px;color:var(--text2);align-items:flex-start;"><span style="color:var(--violet)">✓</span> Improve communication between all parties</li>
+        <li style="display:flex;gap:10px;font-size:15px;color:var(--text2);align-items:flex-start;"><span style="color:var(--violet)">✓</span> Enable accurate project estimation</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- TYPES OF REQUIREMENTS -->
+<section class="section" style="padding-top:0;">
+  <div class="section-badge">📂 02 — Types</div>
+  <h2 class="section-title">Types of <span class="gradient-text-2">Requirements</span></h2>
+  <p class="section-subtitle">Click on each panel to expand and learn more about functional and non-functional requirements.</p>
+
+  <div class="req-types-grid reveal">
+    <!-- Functional -->
+    <div class="req-type-card">
+      <div class="req-type-header" style="background:linear-gradient(135deg,rgba(231,29,54,0.06),rgba(185,18,38,0.04));">
+        <div class="icon-box icon-box-cyan" style="margin-bottom:12px;">⚙️</div>
+        <h3 class="gradient-text">Functional Requirements</h3>
+        <p>Describe what the system must DO — specific behaviors, features, and functions.</p>
+      </div>
+      <div class="req-type-body">
+        <div class="accordion-item open">
+          <div class="accordion-header">
+            <h4>📖 Definition &amp; Explanation</h4>
+            <span class="accordion-arrow">▼</span>
+          </div>
+          <div class="accordion-body">
+            <div class="accordion-content">
+              Functional requirements define the specific behavior or functions of a system. They describe what the system should do in response to inputs, how it processes data, and what outputs it should produce. These are directly related to the business logic and user interactions.
+            </div>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <div class="accordion-header">
+            <h4>🛍️ Meesho Examples</h4>
+            <span class="accordion-arrow">▼</span>
+          </div>
+          <div class="accordion-body">
+            <div class="accordion-content">
+              <div class="example-box">
+                <strong>Meesho Functional Requirements</strong>
+                <ul>
+                  <li>User shall be able to register with email/phone and password</li>
+                  <li>User shall be able to search products by name, category, or price range</li>
+                  <li>User shall be able to add products to a shopping cart</li>
+                  <li>User shall be able to place orders and select delivery address</li>
+                  <li>User shall be able to make payments via UPI, card, or COD</li>
+                  <li>User shall be able to track order status in real time</li>
+                  <li>Admin shall be able to add, update, or remove products</li>
+                  <li>System shall send email/SMS notification on order confirmation</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <div class="accordion-header">
+            <h4>📌 Key Characteristics</h4>
+            <span class="accordion-arrow">▼</span>
+          </div>
+          <div class="accordion-body">
+            <div class="accordion-content">
+              Functional requirements must be: <strong>Complete</strong> (cover all user needs), <strong>Consistent</strong> (no contradictions), <strong>Unambiguous</strong> (only one interpretation), <strong>Testable</strong> (can verify if satisfied), and <strong>Traceable</strong> (linked to business goals).
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Non-Functional -->
+    <div class="req-type-card">
+      <div class="req-type-header" style="background:linear-gradient(135deg,rgba(231,29,54,0.06),rgba(192,18,42,0.04));">
+        <div class="icon-box icon-box-pink" style="margin-bottom:12px;">🚀</div>
+        <h3 class="gradient-text-2">Non-Functional Requirements</h3>
+        <p>Describe HOW the system must be — quality attributes, constraints, and performance standards.</p>
+      </div>
+      <div class="req-type-body">
+        <div class="accordion-item open">
+          <div class="accordion-header">
+            <h4>📖 Definition &amp; Explanation</h4>
+            <span class="accordion-arrow">▼</span>
+          </div>
+          <div class="accordion-body">
+            <div class="accordion-content">
+              Non-functional requirements (NFRs) define the quality attributes of the system — how well it performs its functions. They set constraints on the system's behavior and its development process. NFRs are equally important as functional requirements and often determine user satisfaction.
+            </div>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <div class="accordion-header">
+            <h4>🛍️ Meesho Examples</h4>
+            <span class="accordion-arrow">▼</span>
+          </div>
+          <div class="accordion-body">
+            <div class="accordion-content">
+              <div class="example-box" style="border-color:rgba(231,29,54,0.2);background:linear-gradient(135deg,rgba(231,29,54,0.06),rgba(192,18,42,0.04));">
+                <strong style="color:var(--pink);">Meesho Non-Functional Requirements</strong>
+                <ul>
+                  <li><strong>Performance:</strong> App should load within 2 seconds on 4G network</li>
+                  <li><strong>Scalability:</strong> System should handle 1 million concurrent users</li>
+                  <li><strong>Security:</strong> All user passwords must be encrypted (BCrypt)</li>
+                  <li><strong>Availability:</strong> System uptime must be ≥ 99.9%</li>
+                  <li><strong>Usability:</strong> New users should complete purchase within 5 minutes</li>
+                  <li><strong>Reliability:</strong> Payment processing must have zero data loss</li>
+                  <li><strong>Compatibility:</strong> Must work on Android 8.0+ and iOS 13+</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <div class="accordion-header">
+            <h4>📌 Categories of NFR</h4>
+            <span class="accordion-arrow">▼</span>
+          </div>
+          <div class="accordion-body">
+            <div class="accordion-content">
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+                <span class="chip chip-pink">Performance</span>
+                <span class="chip chip-violet">Security</span>
+                <span class="chip chip-cyan">Scalability</span>
+                <span class="chip chip-mint">Reliability</span>
+                <span class="chip chip-orange">Usability</span>
+                <span class="chip chip-violet">Maintainability</span>
+                <span class="chip chip-cyan">Portability</span>
+              </div>
+              Each category has measurable metrics — for example, performance is measured in response time (ms), scalability in concurrent users supported.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SRS -->
+<section class="section" style="padding-top:0;">
+  <div class="section-badge">📄 03 — Documentation</div>
+  <h2 class="section-title">Software Requirements <span class="gradient-text">Specification (SRS)</span></h2>
+  <p class="section-subtitle">The SRS document is the official contract between the development team and the client — capturing all requirements in one structured document.</p>
+
+  <div class="req-intro-grid reveal">
+    <div class="info-card">
+      <div class="icon-box icon-box-lavender">📄</div>
+      <h3>What is an SRS?</h3>
+      <p>A Software Requirements Specification (SRS) is a comprehensive document that describes the behavior and attributes of a software system to be developed. It serves as a reference point for both the development team and the client throughout the project lifecycle.</p>
+      <div class="highlight-box">An SRS for Meesho would define every feature (login, search, cart, payment), performance targets, security policies, and platform requirements — agreed upon by all stakeholders before development begins.</div>
+    </div>
+    <div class="info-card">
+      <div class="icon-box icon-box-mint">⭐</div>
+      <h3>Importance of SRS</h3>
+      <div class="importance-grid" style="display:flex;flex-direction:column;gap:10px;margin-top:12px;">
+        <div style="display:flex;gap:12px;align-items:flex-start;">
+          <span style="font-size:20px;">🎯</span>
+          <div><strong style="font-size:14px;font-family:var(--font-body);">Reduces Ambiguity</strong><br><span style="font-size:13px;color:var(--text2);">Everyone has the same understanding of what to build</span></div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:flex-start;">
+          <span style="font-size:20px;">💰</span>
+          <div><strong style="font-size:14px;font-family:var(--font-body);">Cost Estimation</strong><br><span style="font-size:13px;color:var(--text2);">Enables accurate project cost and timeline estimates</span></div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:flex-start;">
+          <span style="font-size:20px;">🧪</span>
+          <div><strong style="font-size:14px;font-family:var(--font-body);">Testing Baseline</strong><br><span style="font-size:13px;color:var(--text2);">Test cases are written directly from SRS requirements</span></div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:flex-start;">
+          <span style="font-size:20px;">📝</span>
+          <div><strong style="font-size:14px;font-family:var(--font-body);">Legal Contract</strong><br><span style="font-size:13px;color:var(--text2);">Formally documents what will and won't be delivered</span></div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:flex-start;">
+          <span style="font-size:20px;">🔄</span>
+          <div><strong style="font-size:14px;font-family:var(--font-body);">Change Management</strong><br><span style="font-size:13px;color:var(--text2);">Any scope change requires formal SRS revision approval</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SRS STRUCTURE -->
+<section class="section" style="padding-top:0;">
+  <div class="section-badge">📐 04 — Structure</div>
+  <h2 class="section-title">SRS <span class="gradient-text-4">Structure</span></h2>
+  <p class="section-subtitle">A standard SRS follows IEEE 830 format with these key sections:</p>
+
+  <div class="srs-structure reveal">
+    <div class="srs-item">
+      <div class="srs-num" style="background:var(--grad1);">1</div>
+      <div>
+        <h4>Introduction</h4>
+        <p>Provides the purpose, scope, definitions, acronyms, and overview of the document. States what the software will and won't do. For Meesho: defines the app's purpose as a social commerce platform connecting resellers with buyers.</p>
+      </div>
+    </div>
+    <div class="srs-item">
+      <div class="srs-num" style="background:var(--grad2);">2</div>
+      <div>
+        <h4>Overall Description</h4>
+        <p>Describes the product perspective, user characteristics, operating environment, and constraints. Includes system context — who uses it, what other systems it interfaces with, and what assumptions were made.</p>
+      </div>
+    </div>
+    <div class="srs-item">
+      <div class="srs-num" style="background:var(--grad3);">3</div>
+      <div>
+        <h4>Functional Requirements</h4>
+        <p>Detailed specification of every feature — inputs, processing logic, and outputs. Each requirement is uniquely numbered (FR-001, FR-002...) for traceability. For Meesho: FR-001 Login, FR-002 Product Search, FR-003 Add to Cart, etc.</p>
+      </div>
+    </div>
+    <div class="srs-item">
+      <div class="srs-num" style="background:var(--grad4);">4</div>
+      <div>
+        <h4>Non-Functional Requirements</h4>
+        <p>Performance benchmarks, security standards, scalability targets, compatibility requirements. Each NFR is measurable and testable. For Meesho: page load ≤ 2s, 99.9% uptime, AES-256 encryption for payments.</p>
+      </div>
+    </div>
+    <div class="srs-item">
+      <div class="srs-num" style="background:linear-gradient(135deg,#e71d36,#ff6b81);">5</div>
+      <div>
+        <h4>External Interface Requirements</h4>
+        <p>Defines APIs, third-party integrations, hardware interfaces, and communication protocols. For Meesho: payment gateway APIs (Razorpay, UPI), SMS gateway (Twilio), map services (Google Maps API).</p>
+      </div>
+    </div>
+    <div class="srs-item">
+      <div class="srs-num" style="background:linear-gradient(135deg,#e71d36,#ff6b81);">6</div>
+      <div>
+        <h4>Appendices &amp; Glossary</h4>
+        <p>Supporting information — data models, wireframes, prototype references, and a glossary of technical terms used in the document. Helps non-technical stakeholders understand the document fully.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <h3>🛍️ Meesho SEPM</h3>
+      <p>Software Engineering & Project Management study based on the Meesho e-commerce platform.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Pages</h4>
+      <ul>
+        <li><a href="SEPM.html">Home</a></li>
+        <li><a href="requirements.html">Requirements</a></li>
+        <li><a href="scheduling.html">Scheduling</a></li>
+        <li><a href="uml.html">UML Diagrams</a></li>
+        <li><a href="testing.html">Testing</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Project Info</h4>
+      <ul>
+        <li><a href="#">Subject: SEPM</a></li>
+        <li><a href="#">App: Meesho</a></li>
+        <li><a href="#">Student: [Your Name]</a></li>
+        <li><a href="#">Year: 2025</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 Meesho SEPM Project</span>
+    <span>Subject: Software Engineering &amp; Project Management</span>
+  </div>
+</footer>
+
+<button class="float-top" id="floatTop">↑</button>
+<script src="main.js"></script>
+</body>
+</html>

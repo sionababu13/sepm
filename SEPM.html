@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meesho SEPM — Home</title>
+<link rel="stylesheet" href="style.css">
+<style>
+/* ── Hero ── */
+.hero {
+  min-height: calc(100vh - 70px);
+  display: flex;
+  align-items: center;
+  padding: 80px 48px;
+  max-width: 1200px;
+  margin: 0 auto;
+  gap: 60px;
+}
+.hero-left { flex: 1; }
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, rgba(231,29,54,0.12), rgba(185,18,38,0.12));
+  border: 1px solid rgba(231,29,54,0.25);
+  border-radius: 50px;
+  padding: 8px 18px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--violet);
+  margin-bottom: 24px;
+  animation: fadeInUp 0.6s ease forwards;
+}
+.hero h1 {
+  font-family: var(--font-head);
+  font-size: clamp(42px, 6vw, 76px);
+  font-weight: 900;
+  line-height: 1.05;
+  margin-bottom: 24px;
+  animation: fadeInUp 0.6s 0.15s ease both;
+}
+.hero-sub {
+  font-size: 18px;
+  color: var(--text2);
+  line-height: 1.7;
+  max-width: 520px;
+  margin-bottom: 36px;
+  animation: fadeInUp 0.6s 0.3s ease both;
+}
+.hero-btns {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  animation: fadeInUp 0.6s 0.45s ease both;
+}
+.hero-right {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  animation: fadeInUp 0.8s 0.2s ease both;
+}
+.hero-visual {
+  width: 100%;
+  max-width: 480px;
+  aspect-ratio: 1;
+  background: var(--glass);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero-visual::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(231,29,54,0.08) 0%, rgba(185,18,38,0.08) 50%, rgba(231,29,54,0.06) 100%);
+}
+.hero-visual-inner {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 40px;
+}
+.hero-visual-inner .big-icon { font-size: 80px; margin-bottom: 20px; display: block; animation: pulse 3s ease-in-out infinite; }
+.hero-visual-inner h3 { font-family: var(--font-head); font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+.hero-visual-inner p { color: var(--text2); font-size: 14px; line-height: 1.6; }
+.hero-stats {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+  justify-content: center;
+}
+.stat-pill {
+  background: var(--glass2);
+  border: 1px solid rgba(255,255,255,0.9);
+  border-radius: 50px;
+  padding: 8px 16px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+@keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+
+/* ── Stats row ── */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 48px 60px;
+}
+.stat-card {
+  background: var(--glass);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius);
+  padding: 28px;
+  text-align: center;
+  box-shadow: var(--shadow);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+.stat-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); }
+.stat-card .stat-num { font-family: var(--font-head); font-size: 36px; font-weight: 900; line-height: 1; margin-bottom: 6px; }
+.stat-card .stat-label { font-size: 13px; color: var(--text2); font-weight: 500; }
+
+/* ── Definition ── */
+.def-box {
+  background: var(--glass);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius);
+  padding: 48px;
+  box-shadow: var(--shadow);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: center;
+}
+.def-quote {
+  font-family: var(--font-body);
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1.6;
+  border-left: 4px solid;
+  border-image: var(--grad1) 1;
+  padding-left: 24px;
+  font-style: italic;
+}
+.def-list { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+.def-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  font-size: 15px;
+  color: var(--text2);
+  line-height: 1.6;
+}
+.def-list li .dot {
+  width: 28px; height: 28px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; flex-shrink: 0; margin-top: 2px;
+}
+
+/* ── Advantages ── */
+.adv-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.adv-card {
+  background: var(--glass);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius);
+  padding: 32px;
+  box-shadow: var(--shadow);
+  transition: transform 0.3s, box-shadow 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.adv-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  border-radius: var(--radius) var(--radius) 0 0;
+  transition: height 0.3s;
+  opacity: 0.7;
+}
+.adv-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); }
+.adv-card:hover::before { height: 6px; opacity: 1; }
+.adv-card.c1::before { background: var(--grad1); }
+.adv-card.c2::before { background: var(--grad2); }
+.adv-card.c3::before { background: var(--grad3); }
+.adv-card.c4::before { background: var(--grad4); }
+.adv-card.c5::before { background: linear-gradient(135deg, #e71d36, #ff6b81); }
+.adv-card.c6::before { background: linear-gradient(135deg, #ff6b81, #e71d36); }
+.adv-card h3 { font-family: var(--font-body); font-size: 17px; font-weight: 700; margin-bottom: 10px; color: var(--text); }
+.adv-card p { font-size: 14px; color: var(--text2); line-height: 1.7; }
+
+/* ── SDLC ── */
+.sdlc-intro-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  margin-bottom: 40px;
+}
+.sdlc-visual {
+  background: var(--glass);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius);
+  padding: 32px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.sdlc-phase-pill {
+  width: 100%;
+  padding: 12px 20px;
+  border-radius: 50px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  animation: slideDown 0.5s ease forwards;
+  opacity: 0;
+}
+.sdlc-phase-pill:nth-child(1){background:linear-gradient(135deg,rgba(231,29,54,0.15),rgba(231,29,54,0.05));color:#e71d36;animation-delay:0.1s}
+.sdlc-phase-pill:nth-child(2){background:linear-gradient(135deg,rgba(185,18,38,0.15),rgba(185,18,38,0.05));color:#b91226;animation-delay:0.2s}
+.sdlc-phase-pill:nth-child(3){background:linear-gradient(135deg,rgba(255,107,129,0.12),rgba(255,107,129,0.04));color:#c0122a;animation-delay:0.3s}
+.sdlc-phase-pill:nth-child(4){background:linear-gradient(135deg,rgba(192,18,42,0.15),rgba(192,18,42,0.05));color:#e71d36;animation-delay:0.4s}
+.sdlc-phase-pill:nth-child(5){background:linear-gradient(135deg,rgba(255,77,106,0.10),rgba(255,77,106,0.03));color:#e71d36;animation-delay:0.5s}
+.sdlc-phase-pill:nth-child(6){background:linear-gradient(135deg,rgba(192,18,42,0.10),rgba(192,18,42,0.03));color:#b91226;animation-delay:0.6s}
+.sdlc-phase-pill:nth-child(7){background:linear-gradient(135deg,rgba(231,29,54,0.08),rgba(185,18,38,0.05));color:#7a0010;animation-delay:0.7s}
+
+.sdlc-text-box {
+  background: var(--glass);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius);
+  padding: 36px;
+  box-shadow: var(--shadow);
+}
+.sdlc-text-box h3 { font-family: var(--font-body); font-size: 22px; font-weight: 700; margin-bottom: 16px; }
+.sdlc-text-box p { font-size: 15px; color: var(--text2); line-height: 1.8; margin-bottom: 16px; }
+
+/* ── SDLC Models ── */
+.models-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+.model-card {
+  background: var(--glass);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+.model-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); }
+.model-header {
+  padding: 24px 28px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.model-icon { font-size: 32px; }
+.model-header h3 { font-family: var(--font-body); font-size: 20px; font-weight: 700; }
+.model-header p { font-size: 13px; color: var(--text2); margin-top: 2px; }
+.model-body {
+  padding: 0 28px 24px;
+  font-size: 14px;
+  color: var(--text2);
+  line-height: 1.7;
+}
+.model-body ul { list-style: none; margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.model-body li { padding-left: 18px; position: relative; }
+.model-body li::before { content: '✓'; position: absolute; left: 0; color: var(--cyan); font-weight: 700; font-size: 12px; }
+.model-expand-btn {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 8px 18px;
+  border-radius: 50px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: var(--font-body);
+  cursor: pointer;
+  border: none;
+  background: linear-gradient(135deg, rgba(231,29,54,0.1), rgba(185,18,38,0.1));
+  color: var(--violet);
+  transition: all 0.2s;
+}
+.model-expand-btn:hover { background: var(--grad1); color: #fff; }
+.model-extra {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s ease;
+}
+.model-extra.open { max-height: 400px; }
+.model-extra-content {
+  padding: 16px 28px;
+  border-top: 1px solid rgba(231,29,54,0.1);
+  font-size: 14px;
+  color: var(--text2);
+  line-height: 1.7;
+}
+
+@media(max-width:768px){
+  .hero{flex-direction:column;padding:40px 20px;gap:40px;text-align:center;}
+  .hero-sub{margin:0 auto 36px;}
+  .hero-btns{justify-content:center;}
+  .stats-row{grid-template-columns:1fr 1fr;padding:0 20px 40px;}
+  .def-box,.sdlc-intro-grid{grid-template-columns:1fr;}
+  .adv-grid,.models-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<div class="bg-blobs">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a href="SEPM.html" class="nav-brand">
+    <div class="nav-brand-icon">🛍️</div>
+    <span class="nav-brand-text">Meesho SEPM</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="SEPM.html">🏠 Home</a></li>
+    <li><a href="requirements.html">📋 Requirements</a></li>
+    <li><a href="scheduling.html">📅 Scheduling</a></li>
+    <li><a href="uml.html">🔷 UML</a></li>
+    <li><a href="testing.html">🧪 Testing</a></li>
+  </ul>
+  <button id="dmToggle" class="btn btn-glass" style="padding:8px 14px;font-size:16px;">🌙</button>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-left">
+    <div class="hero-eyebrow">🛍️ Meesho E-Commerce App &nbsp;|&nbsp; SEPM Project</div>
+    <h1>Software<br><span class="gradient-text">Engineering</span><br>&amp; Project<br><span class="gradient-text-2">Management</span></h1>
+    <p class="hero-sub">A comprehensive study of software engineering principles, SDLC models, UML diagrams, requirement analysis, scheduling, and testing — applied to the Meesho e-commerce platform.</p>
+    <div class="hero-btns">
+      <a href="requirements.html" class="btn btn-primary">📋 Explore Topics →</a>
+      <a href="uml.html" class="btn btn-glass">🔷 View UML Diagrams</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-visual">
+      <div class="hero-visual-inner">
+        <span class="big-icon">🛍️</span>
+        <h3 class="gradient-text">Meesho Platform</h3>
+        <p>Social Commerce App built with Software Engineering best practices</p>
+        <div class="hero-stats">
+          <span class="stat-pill">5 Phases</span>
+          <span class="stat-pill">UML Diagrams</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-row">
+  <div class="stat-card reveal">
+    <div class="stat-num gradient-text">5</div>
+    <div class="stat-label">SDLC Phases</div>
+  </div>
+  <div class="stat-card reveal reveal-delay-1">
+    <div class="stat-num gradient-text-2">5</div>
+    <div class="stat-label">UML Diagrams</div>
+  </div>
+  <div class="stat-card reveal reveal-delay-2">
+    <div class="stat-num gradient-text-3">4</div>
+    <div class="stat-label">SDLC Models</div>
+  </div>
+  <div class="stat-card reveal reveal-delay-3">
+    <div class="stat-num gradient-text-4">7+</div>
+    <div class="stat-label">SE Advantages</div>
+  </div>
+</div>
+
+<!-- DEFINITION -->
+<section class="section" id="definition">
+  <div class="section-badge">📖 01 — Overview</div>
+  <h2 class="section-title">What is <span class="gradient-text">Software Engineering?</span></h2>
+  <p class="section-subtitle">The systematic application of engineering principles to the development, operation, and maintenance of software systems.</p>
+
+  <div class="def-box reveal">
+    <div>
+      <div class="def-quote">
+        "Software Engineering is the application of a systematic, disciplined, quantifiable approach to the development, operation, and maintenance of software." — IEEE
+      </div>
+      <div class="highlight-box" style="margin-top:24px;">
+        Software Engineering bridges the gap between computer science theory and real-world software product development — ensuring that software is reliable, efficient, maintainable, and meets user requirements.
+      </div>
+    </div>
+    <ul class="def-list">
+      <li>
+        <div class="dot icon-box-cyan">⚙️</div>
+        <div><strong>Systematic Approach</strong> — Uses structured methodologies like Agile, Waterfall, and Scrum to build software predictably and maintainably.</div>
+      </li>
+      <li>
+        <div class="dot icon-box-violet">🏗️</div>
+        <div><strong>Full Lifecycle</strong> — Covers requirements, design, implementation, testing, deployment, and maintenance.</div>
+      </li>
+      <li>
+        <div class="dot icon-box-pink">👥</div>
+        <div><strong>Team Collaboration</strong> — Multiple stakeholders — developers, testers, managers, clients — work with defined roles.</div>
+      </li>
+      <li>
+        <div class="dot icon-box-mint">✅</div>
+        <div><strong>Quality Focus</strong> — Emphasizes producing reliable, efficient, and maintainable software through QA practices.</div>
+      </li>
+      <li>
+        <div class="dot icon-box-orange">📈</div>
+        <div><strong>Scalability</strong> — Designed to handle growing user bases, data volumes, and feature requirements.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ADVANTAGES -->
+<section class="section" id="advantages">
+  <div class="section-badge">✨ 02 — Benefits</div>
+  <h2 class="section-title">Advantages of <span class="gradient-text-2">Software Engineering</span></h2>
+  <p class="section-subtitle">Why SE matters — the concrete benefits of applying engineering discipline to software development.</p>
+
+  <div class="adv-grid">
+    <div class="adv-card c1 reveal glass-card">
+      <div class="icon-box icon-box-cyan">📋</div>
+      <h3>Better Planning & Management</h3>
+      <p>Structured methods for project planning, resource allocation, and timeline estimation — reducing unexpected overruns and delays significantly.</p>
+    </div>
+    <div class="adv-card c2 reveal reveal-delay-1 glass-card">
+      <div class="icon-box icon-box-violet">🔒</div>
+      <h3>Higher Quality & Reliability</h3>
+      <p>Systematic testing and QA practices lead to more reliable, bug-free software that consistently meets user expectations and business goals.</p>
+    </div>
+    <div class="adv-card c3 reveal reveal-delay-2 glass-card">
+      <div class="icon-box icon-box-mint">📉</div>
+      <h3>Reduced Development Cost</h3>
+      <p>Early defect detection through reviews and testing is far cheaper than fixing issues after deployment. SE prevents expensive late-stage failures.</p>
+    </div>
+    <div class="adv-card c4 reveal glass-card">
+      <div class="icon-box icon-box-lavender">🔄</div>
+      <h3>Easier Maintenance</h3>
+      <p>Well-documented, modular, and structured code is significantly easier to update, debug, and extend over the software's entire lifetime.</p>
+    </div>
+    <div class="adv-card c5 reveal reveal-delay-1 glass-card">
+      <div class="icon-box icon-box-orange">📈</div>
+      <h3>Scalability</h3>
+      <p>Engineering principles ensure software is designed to scale — handling growing users, data volumes, and feature requirements without full rewrites.</p>
+    </div>
+    <div class="adv-card c6 reveal reveal-delay-2 glass-card">
+      <div class="icon-box icon-box-pink">🎯</div>
+      <h3>Risk Management</h3>
+      <p>Proactive risk identification, mitigation strategies, and contingency planning — making projects resilient to unexpected technical challenges.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SDLC -->
+<section class="section" id="sdlc">
+  <div class="section-badge">🔄 03 — Lifecycle</div>
+  <h2 class="section-title">Software Development <span class="gradient-text">Life Cycle</span></h2>
+  <p class="section-subtitle">The SDLC defines the structured phases that guide a software project from concept to deployment and maintenance.</p>
+
+  <div class="sdlc-intro-grid reveal">
+    <div class="sdlc-visual">
+      <h4 style="font-family:var(--font-body);font-weight:700;margin-bottom:16px;font-size:16px;color:var(--text);">SDLC Phases</h4>
+      <div class="sdlc-phase-pill">1️⃣ &nbsp; Planning</div>
+      <div class="sdlc-phase-pill">2️⃣ &nbsp; Requirement Analysis</div>
+      <div class="sdlc-phase-pill">3️⃣ &nbsp; System Design</div>
+      <div class="sdlc-phase-pill">4️⃣ &nbsp; Implementation</div>
+      <div class="sdlc-phase-pill">5️⃣ &nbsp; Testing &amp; QA</div>
+      <div class="sdlc-phase-pill">6️⃣ &nbsp; Deployment</div>
+      <div class="sdlc-phase-pill">7️⃣ &nbsp; Maintenance</div>
+    </div>
+    <div class="sdlc-text-box">
+      <h3>Why is SDLC Important?</h3>
+      <p>The SDLC provides a structured approach to software development that ensures quality and correctness. Without a defined process, teams risk building the wrong product, missing deadlines, or delivering poor-quality software.</p>
+      <p>For Meesho, following the SDLC meant clearly defining customer features (login, search, cart, payment), designing proper UML diagrams, writing test cases, and deploying on a scalable server architecture.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;">
+        <span class="chip chip-cyan">Structured</span>
+        <span class="chip chip-violet">Repeatable</span>
+        <span class="chip chip-pink">Quality-Driven</span>
+        <span class="chip chip-mint">Documented</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SDLC MODELS -->
+<section class="section" id="models" style="padding-top:0;">
+  <div class="section-badge">🏗️ 04 — SDLC Models</div>
+  <h2 class="section-title">SDLC <span class="gradient-text-2">Models</span></h2>
+  <p class="section-subtitle">Different frameworks for organizing the software development lifecycle — each suited to different project types.</p>
+
+  <div class="models-grid">
+    <!-- Waterfall -->
+    <div class="model-card reveal glass-card">
+      <div class="model-header" style="background:linear-gradient(135deg,rgba(231,29,54,0.08),rgba(185,18,38,0.08));">
+        <span class="model-icon">💧</span>
+        <div>
+          <h3>Waterfall Model</h3>
+          <p>Sequential, phase-by-phase development</p>
+        </div>
+      </div>
+      <div class="model-body">
+        <p>The waterfall model is a linear sequential approach where each phase must be completed before the next begins. It flows downward like a waterfall through phases.</p>
+        <ul>
+          <li>Simple to understand and manage</li>
+          <li>Works well for projects with fixed requirements</li>
+          <li>Clear documentation at every phase</li>
+          <li>Good for small, well-defined projects</li>
+        </ul>
+        <button class="model-expand-btn" onclick="this.nextElementSibling.classList.toggle('open');this.textContent=this.nextElementSibling.classList.contains('open')?'▲ Show Less':'▼ Read More'">▼ Read More</button>
+        <div class="model-extra">
+          <div class="model-extra-content">
+            <strong>Phases:</strong> Requirements → System Design → Implementation → Testing → Deployment → Maintenance<br><br>
+            <strong>Disadvantage:</strong> Not flexible — changes after one phase is complete are costly and difficult to accommodate.<br><br>
+            <strong>Best For:</strong> Projects with clearly defined, unchanging requirements (e.g., government contracts, embedded systems).
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Agile -->
+    <div class="model-card reveal reveal-delay-1 glass-card">
+      <div class="model-header" style="background:linear-gradient(135deg,rgba(231,29,54,0.08),rgba(192,18,42,0.08));">
+        <span class="model-icon">⚡</span>
+        <div>
+          <h3>Agile Model</h3>
+          <p>Iterative & incremental development</p>
+        </div>
+      </div>
+      <div class="model-body">
+        <p>Agile breaks the project into small sprints (usually 2–4 weeks). Working software is delivered after each sprint, with continuous feedback and adaptation.</p>
+        <ul>
+          <li>Highly flexible — adapts to changing requirements</li>
+          <li>Continuous customer collaboration</li>
+          <li>Early and frequent delivery of working software</li>
+          <li>Popular for modern web/mobile apps like Meesho</li>
+        </ul>
+        <button class="model-expand-btn" onclick="this.nextElementSibling.classList.toggle('open');this.textContent=this.nextElementSibling.classList.contains('open')?'▲ Show Less':'▼ Read More'">▼ Read More</button>
+        <div class="model-extra">
+          <div class="model-extra-content">
+            <strong>Key Practices:</strong> Scrum, Kanban, Daily Standups, Sprint Planning, Retrospectives<br><br>
+            <strong>Agile Values:</strong> Individuals over processes, Working software over documentation, Customer collaboration over contract negotiation, Responding to change over following a plan.<br><br>
+            <strong>Best For:</strong> Dynamic projects where requirements evolve (e.g., Meesho adding social commerce features).
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Spiral -->
+    <div class="model-card reveal glass-card">
+      <div class="model-header" style="background:linear-gradient(135deg,rgba(255,143,163,0.08),rgba(231,29,54,0.08));">
+        <span class="model-icon">🌀</span>
+        <div>
+          <h3>Spiral Model</h3>
+          <p>Risk-driven iterative development</p>
+        </div>
+      </div>
+      <div class="model-body">
+        <p>The Spiral Model combines iterative development with systematic risk analysis. Each loop of the spiral represents a development phase with focus on risk identification.</p>
+        <ul>
+          <li>Strong focus on risk assessment</li>
+          <li>Suitable for large, complex, high-risk projects</li>
+          <li>Each spiral adds more functionality</li>
+          <li>Flexible — can handle requirement changes</li>
+        </ul>
+        <button class="model-expand-btn" onclick="this.nextElementSibling.classList.toggle('open');this.textContent=this.nextElementSibling.classList.contains('open')?'▲ Show Less':'▼ Read More'">▼ Read More</button>
+        <div class="model-extra">
+          <div class="model-extra-content">
+            <strong>4 Quadrants per loop:</strong> Planning → Risk Analysis → Engineering → Evaluation<br><br>
+            <strong>Advantage:</strong> Risk is identified and mitigated early, reducing chances of project failure.<br><br>
+            <strong>Best For:</strong> High-risk, complex projects with unclear or frequently changing requirements.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- V-Model -->
+    <div class="model-card reveal reveal-delay-1 glass-card">
+      <div class="model-header" style="background:linear-gradient(135deg,rgba(255,107,129,0.08),rgba(231,29,54,0.08));">
+        <span class="model-icon">✅</span>
+        <div>
+          <h3>V-Model</h3>
+          <p>Verification & Validation model</p>
+        </div>
+      </div>
+      <div class="model-body">
+        <p>The V-Model extends the Waterfall model where each development phase has a corresponding testing phase. Development and testing proceed in parallel.</p>
+        <ul>
+          <li>Testing planned alongside each development phase</li>
+          <li>High discipline and rigor</li>
+          <li>Defects found early and systematically</li>
+          <li>Clear entry and exit criteria at each phase</li>
+        </ul>
+        <button class="model-expand-btn" onclick="this.nextElementSibling.classList.toggle('open');this.textContent=this.nextElementSibling.classList.contains('open')?'▲ Show Less':'▼ Read More'">▼ Read More</button>
+        <div class="model-extra">
+          <div class="model-extra-content">
+            <strong>Left Side (Development):</strong> Requirements → System Design → Architecture Design → Module Design<br>
+            <strong>Right Side (Testing):</strong> Unit Test → Integration Test → System Test → Acceptance Test<br><br>
+            <strong>Best For:</strong> Safety-critical systems (medical, aerospace) where verification at every level is essential.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <h3>🛍️ Meesho SEPM</h3>
+      <p>A complete Software Engineering & Project Management study based on the Meesho e-commerce platform. Covers requirements, SDLC, UML diagrams, scheduling, and testing.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Pages</h4>
+      <ul>
+        <li><a href="SEPM.html">Home</a></li>
+        <li><a href="requirements.html">Requirements</a></li>
+        <li><a href="scheduling.html">Scheduling</a></li>
+        <li><a href="uml.html">UML Diagrams</a></li>
+        <li><a href="testing.html">Testing</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Project Info</h4>
+      <ul>
+        <li><a href="#">Subject: SEPM</a></li>
+        <li><a href="#">App: Meesho</a></li>
+        <li><a href="#">Platform: E-Commerce</a></li>
+        <li><a href="#">Student: [Your Name]</a></li>
+        <li><a href="#">Year: 2025</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 Meesho SEPM Project</span>
+    <span>Subject: Software Engineering &amp; Project Management</span>
+  </div>
+</footer>
+
+<button class="float-top" id="floatTop">↑</button>
+<script src="main.js"></script>
+</body>
+</html>

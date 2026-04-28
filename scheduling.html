@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meesho SEPM — Project Scheduling</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.page-hero {
+  background: linear-gradient(135deg, rgba(231,29,54,0.07), rgba(192,18,42,0.05));
+  border-bottom: 1px solid rgba(231,29,54,0.1);
+  padding: 60px 48px;
+}
+.page-hero-inner { max-width: 1200px; margin: 0 auto; }
+.page-hero h1 { font-family: var(--font-head); font-size: clamp(36px,5vw,64px); font-weight: 900; margin-bottom: 16px; }
+.page-hero p { font-size: 18px; color: var(--text2); max-width: 600px; line-height: 1.7; }
+
+.split-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  align-items: start;
+}
+.info-panel {
+  background: var(--glass);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius);
+  padding: 40px;
+  box-shadow: var(--shadow);
+}
+.info-panel h3 { font-family: var(--font-body); font-size: 22px; font-weight: 700; margin-bottom: 16px; }
+.info-panel p { font-size: 15px; color: var(--text2); line-height: 1.7; margin-bottom: 14px; }
+
+/* Gantt chart visual */
+.gantt-visual {
+  background: var(--glass);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius);
+  padding: 32px;
+  box-shadow: var(--shadow);
+}
+.gantt-visual h4 { font-family: var(--font-body); font-size: 16px; font-weight: 700; margin-bottom: 20px; text-align: center; }
+.gantt-row {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.gantt-label { font-size: 13px; font-weight: 600; font-family: var(--font-body); color: var(--text2); text-align: right; }
+.gantt-bar-track {
+  background: rgba(231,29,54,0.06);
+  border-radius: 6px;
+  height: 28px;
+  position: relative;
+  overflow: hidden;
+}
+.gantt-bar {
+  height: 100%;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  padding-left: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: var(--font-body);
+  color: #fff;
+  animation: growBar 1.2s cubic-bezier(0.16,1,0.3,1) both;
+  transform-origin: left;
+}
+@keyframes growBar {
+  from { width: 0 !important; }
+}
+.gantt-months { display: grid; grid-template-columns: 140px repeat(8,1fr); gap: 12px; margin-bottom: 8px; }
+.gantt-month { font-size: 11px; font-weight: 700; font-family: var(--font-body); color: var(--muted); text-align: center; }
+
+/* Advantages list */
+.adv-list { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+.adv-list li { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; color: var(--text2); line-height: 1.6; }
+.adv-list .adv-num { width: 28px; height: 28px; border-radius: 8px; background: var(--grad1); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; flex-shrink: 0; }
+
+/* Jira features */
+.jira-features-grid {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 16px;
+  margin-top: 32px;
+}
+.jira-feat {
+  background: var(--glass);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-sm);
+  padding: 24px;
+  box-shadow: 0 4px 16px rgba(231,29,54,0.06);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+.jira-feat:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+.jira-feat .jf-icon { font-size: 28px; margin-bottom: 12px; display: block; }
+.jira-feat h4 { font-family: var(--font-body); font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+.jira-feat p { font-size: 14px; color: var(--text2); line-height: 1.6; }
+
+/* Jira adv cards */
+.jira-adv-grid {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 16px;
+  margin-top: 24px;
+}
+.jira-adv-card {
+  background: linear-gradient(135deg, rgba(231,29,54,0.06), rgba(185,18,38,0.04));
+  border: 1px solid rgba(231,29,54,0.12);
+  border-radius: var(--radius-sm);
+  padding: 20px;
+  text-align: center;
+}
+.jira-adv-card .icon { font-size: 28px; margin-bottom: 10px; display: block; }
+.jira-adv-card h4 { font-family: var(--font-body); font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+.jira-adv-card p { font-size: 13px; color: var(--text2); line-height: 1.5; }
+
+@media(max-width:768px){
+  .page-hero{padding:40px 20px;}
+  .split-layout{grid-template-columns:1fr;}
+  .jira-features-grid,.jira-adv-grid{grid-template-columns:1fr;}
+  .gantt-months{display:none;}
+}
+</style>
+</head>
+<body>
+<div class="bg-blobs">
+  <div class="blob blob-1" style="background:var(--grad2)"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+</div>
+
+<nav class="navbar">
+  <a href="SEPM.html" class="nav-brand">
+    <div class="nav-brand-icon">🛍️</div>
+    <span class="nav-brand-text">Meesho SEPM</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="SEPM.html">🏠 Home</a></li>
+    <li><a href="requirements.html">📋 Requirements</a></li>
+    <li><a href="scheduling.html">📅 Scheduling</a></li>
+    <li><a href="uml.html">🔷 UML</a></li>
+    <li><a href="testing.html">🧪 Testing</a></li>
+  </ul>
+  <button id="dmToggle" class="btn btn-glass" style="padding:8px 14px;font-size:16px;">🌙</button>
+</nav>
+
+<div class="page-hero">
+  <div class="page-hero-inner">
+    <div class="section-badge">📅 Project Scheduling</div>
+    <h1>Planning &amp; <span class="gradient-text-2">Scheduling</span></h1>
+    <p>Organizing project tasks, timelines, and resources using Gantt Charts and modern tools like Jira to deliver software on time.</p>
+  </div>
+</div>
+
+<!-- GANTT CHART -->
+<section class="section">
+  <div class="section-badge">📊 01 — Gantt Chart</div>
+  <h2 class="section-title">Gantt <span class="gradient-text-2">Chart</span></h2>
+  <p class="section-subtitle">A visual bar chart that represents the project schedule — showing tasks, durations, and dependencies over time.</p>
+
+  <div class="split-layout reveal">
+    <div class="info-panel">
+      <div class="icon-box icon-box-pink">📊</div>
+      <h3>What is a Gantt Chart?</h3>
+      <p>A Gantt Chart is a horizontal bar chart that illustrates a project schedule. Each bar represents a task, with its horizontal position and width showing the start date, duration, and end date of the activity.</p>
+      <p>Developed by Henry L. Gantt in the 1910s, it remains one of the most widely used project management tools in software development today.</p>
+      <div class="highlight-box">For Meesho's development: A Gantt chart maps phases like Requirements (Week 1-2), Design (Week 3-4), Development (Week 5-10), Testing (Week 11-12), and Deployment (Week 13).</div>
+
+      <h3 style="margin-top:24px;">Purpose of Gantt Chart</h3>
+      <ul class="adv-list">
+        <li><div class="adv-num">1</div>Visualize the entire project timeline at a glance</li>
+        <li><div class="adv-num">2</div>Show task dependencies and critical path</li>
+        <li><div class="adv-num">3</div>Track progress vs planned schedule</li>
+        <li><div class="adv-num">4</div>Allocate resources to tasks efficiently</li>
+        <li><div class="adv-num">5</div>Communicate schedule to all stakeholders</li>
+      </ul>
+    </div>
+
+    <div class="gantt-visual">
+      <h4>📅 Meesho Project — Gantt Chart</h4>
+      <div class="gantt-months">
+        <div class="gantt-month"></div>
+        <div class="gantt-month">W1-2</div>
+        <div class="gantt-month">W3-4</div>
+        <div class="gantt-month">W5-6</div>
+        <div class="gantt-month">W7-8</div>
+        <div class="gantt-month">W9-10</div>
+        <div class="gantt-month">W11</div>
+        <div class="gantt-month">W12</div>
+        <div class="gantt-month">W13</div>
+      </div>
+      <div class="gantt-row">
+        <div class="gantt-label">Requirements</div>
+        <div class="gantt-bar-track">
+          <div class="gantt-bar" style="width:25%;background:linear-gradient(90deg,#e71d36,#b91226);animation-delay:0.1s">REQ</div>
+        </div>
+      </div>
+      <div class="gantt-row">
+        <div class="gantt-label">System Design</div>
+        <div class="gantt-bar-track">
+          <div class="gantt-bar" style="width:25%;margin-left:25%;background:linear-gradient(90deg,#b91226,#7a0010);animation-delay:0.2s">DES</div>
+        </div>
+      </div>
+      <div class="gantt-row">
+        <div class="gantt-label">UML Diagrams</div>
+        <div class="gantt-bar-track">
+          <div class="gantt-bar" style="width:25%;margin-left:37.5%;background:linear-gradient(90deg,#ff8fa3,#e71d36);animation-delay:0.3s">UML</div>
+        </div>
+      </div>
+      <div class="gantt-row">
+        <div class="gantt-label">Development</div>
+        <div class="gantt-bar-track">
+          <div class="gantt-bar" style="width:50%;margin-left:25%;background:linear-gradient(90deg,#ff6b81,#b91226);animation-delay:0.4s">DEV</div>
+        </div>
+      </div>
+      <div class="gantt-row">
+        <div class="gantt-label">Testing</div>
+        <div class="gantt-bar-track">
+          <div class="gantt-bar" style="width:25%;margin-left:62.5%;background:linear-gradient(90deg,#e71d36,#7a0010);animation-delay:0.5s">TEST</div>
+        </div>
+      </div>
+      <div class="gantt-row">
+        <div class="gantt-label">Deployment</div>
+        <div class="gantt-bar-track">
+          <div class="gantt-bar" style="width:12.5%;margin-left:87.5%;background:linear-gradient(90deg,#ff4d6a,#b91226);animation-delay:0.6s">DEP</div>
+        </div>
+      </div>
+      <div style="margin-top:20px;display:flex;flex-wrap:wrap;gap:8px;">
+        <span class="chip chip-cyan">Requirements</span>
+        <span class="chip chip-violet">Design &amp; UML</span>
+        <span class="chip chip-pink">Development</span>
+        <span class="chip chip-orange">Testing</span>
+        <span class="chip chip-mint">Deployment</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gantt Advantages -->
+  <div style="margin-top:32px;" class="reveal">
+    <h3 style="font-family:var(--font-body);font-size:22px;font-weight:700;margin-bottom:20px;">Advantages of Gantt Charts</h3>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;">
+      <div class="jira-adv-card">
+        <span class="icon">👁️</span>
+        <h4>Visual Clarity</h4>
+        <p>Instantly see what needs to be done, when, and by whom — without reading long reports.</p>
+      </div>
+      <div class="jira-adv-card">
+        <span class="icon">🔗</span>
+        <h4>Dependency Tracking</h4>
+        <p>Shows which tasks depend on others being completed first — critical for planning.</p>
+      </div>
+      <div class="jira-adv-card">
+        <span class="icon">📈</span>
+        <h4>Progress Monitoring</h4>
+        <p>Compare actual progress vs planned schedule in real time — identify delays early.</p>
+      </div>
+      <div class="jira-adv-card">
+        <span class="icon">🎯</span>
+        <h4>Milestone Marking</h4>
+        <p>Clearly marks key project milestones and deadlines that must be met.</p>
+      </div>
+      <div class="jira-adv-card">
+        <span class="icon">👥</span>
+        <h4>Resource Allocation</h4>
+        <p>Assign team members to tasks and avoid overloading any individual.</p>
+      </div>
+      <div class="jira-adv-card">
+        <span class="icon">💬</span>
+        <h4>Stakeholder Communication</h4>
+        <p>A single chart communicates project status clearly to clients and management.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- JIRA -->
+<section class="section" style="padding-top:0;">
+  <div class="section-badge">🔧 02 — Tools</div>
+  <h2 class="section-title">Jira <span class="gradient-text">Project Tool</span></h2>
+  <p class="section-subtitle">The industry-standard project management tool used by software teams worldwide for tracking issues, sprints, and workflows.</p>
+
+  <div class="split-layout reveal">
+    <div class="info-panel">
+      <div class="icon-box icon-box-cyan">🔷</div>
+      <h3>What is Jira?</h3>
+      <p>Jira is a project management and issue tracking tool developed by Atlassian. Originally built for bug tracking, it has evolved into a comprehensive platform for agile software development — supporting Scrum, Kanban, and hybrid workflows.</p>
+      <p>Teams use Jira to plan sprints, track user stories, manage backlogs, monitor progress, and report on project health — all in one integrated platform.</p>
+
+      <h3 style="margin-top:24px;">Why Used in SEPM?</h3>
+      <ul class="adv-list">
+        <li><div class="adv-num" style="background:var(--grad1);">✓</div>Supports Agile methodologies (Scrum & Kanban boards)</li>
+        <li><div class="adv-num" style="background:var(--grad1);">✓</div>Tracks tasks, bugs, and user stories in one place</li>
+        <li><div class="adv-num" style="background:var(--grad1);">✓</div>Enables sprint planning and backlog management</li>
+        <li><div class="adv-num" style="background:var(--grad1);">✓</div>Provides real-time project dashboards and reports</li>
+        <li><div class="adv-num" style="background:var(--grad1);">✓</div>Integrates with GitHub, Slack, Confluence, and CI/CD pipelines</li>
+        <li><div class="adv-num" style="background:var(--grad1);">✓</div>Scales from small teams to enterprise-level projects</li>
+      </ul>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <!-- Jira mock board -->
+      <div style="background:var(--glass);backdrop-filter:blur(16px);border:1px solid var(--border-glass);border-radius:var(--radius);padding:28px;box-shadow:var(--shadow);">
+        <h4 style="font-family:var(--font-body);font-size:16px;font-weight:700;margin-bottom:16px;">🗂️ Meesho Sprint Board (Jira)</h4>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+          <div style="background:rgba(231,29,54,0.06);border-radius:10px;padding:12px;">
+            <div style="font-size:12px;font-weight:700;color:var(--violet);margin-bottom:10px;text-transform:uppercase;letter-spacing:1px;">TO DO</div>
+            <div style="background:#fff;border-radius:8px;padding:10px;margin-bottom:8px;font-size:12px;color:var(--text2);box-shadow:0 2px 8px rgba(0,0,0,0.06);">🔐 User Authentication Module</div>
+            <div style="background:#fff;border-radius:8px;padding:10px;font-size:12px;color:var(--text2);box-shadow:0 2px 8px rgba(0,0,0,0.06);">💳 Payment Gateway Integration</div>
+          </div>
+          <div style="background:rgba(192,18,42,0.06);border-radius:10px;padding:12px;">
+            <div style="font-size:12px;font-weight:700;color:var(--orange);margin-bottom:10px;text-transform:uppercase;letter-spacing:1px;">IN PROGRESS</div>
+            <div style="background:#fff;border-radius:8px;padding:10px;margin-bottom:8px;font-size:12px;color:var(--text2);box-shadow:0 2px 8px rgba(0,0,0,0.06);">🛒 Shopping Cart Feature</div>
+            <div style="background:#fff;border-radius:8px;padding:10px;font-size:12px;color:var(--text2);box-shadow:0 2px 8px rgba(0,0,0,0.06);">🔍 Product Search API</div>
+          </div>
+          <div style="background:rgba(255,107,129,0.06);border-radius:10px;padding:12px;">
+            <div style="font-size:12px;font-weight:700;color:var(--mint);margin-bottom:10px;text-transform:uppercase;letter-spacing:1px;">DONE</div>
+            <div style="background:#fff;border-radius:8px;padding:10px;margin-bottom:8px;font-size:12px;color:var(--text2);box-shadow:0 2px 8px rgba(0,0,0,0.06);">📋 SRS Document</div>
+            <div style="background:#fff;border-radius:8px;padding:10px;font-size:12px;color:var(--text2);box-shadow:0 2px 8px rgba(0,0,0,0.06);">🔷 UML Diagrams</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Jira Key Features -->
+  <div class="jira-features-grid reveal" style="margin-top:40px;">
+    <div class="jira-feat glass-card">
+      <span class="jf-icon">📋</span>
+      <h4>Issue Tracking</h4>
+      <p>Create, assign, and track bugs, tasks, and user stories. Each issue has priority, assignee, status, and due date — giving complete visibility over all work items.</p>
+    </div>
+    <div class="jira-feat glass-card">
+      <span class="jf-icon">⚡</span>
+      <h4>Agile Boards</h4>
+      <p>Scrum boards for sprint planning and Kanban boards for continuous flow. Visualize work in columns: Backlog → In Progress → Review → Done.</p>
+    </div>
+    <div class="jira-feat glass-card">
+      <span class="jf-icon">📊</span>
+      <h4>Reports &amp; Dashboards</h4>
+      <p>Burndown charts, velocity reports, sprint reports, and cumulative flow diagrams — giving data-driven insights into team performance and project health.</p>
+    </div>
+    <div class="jira-feat glass-card">
+      <span class="jf-icon">🔗</span>
+      <h4>Integrations</h4>
+      <p>Connects with 3000+ tools — GitHub (commit linking), Slack (notifications), Confluence (documentation), Jenkins (CI/CD pipeline status), and more.</p>
+    </div>
+    <div class="jira-feat glass-card">
+      <span class="jf-icon">📝</span>
+      <h4>Backlog Management</h4>
+      <p>Maintain a prioritized product backlog. Drag-and-drop to reorder, estimate story points, and plan what goes into the next sprint.</p>
+    </div>
+    <div class="jira-feat glass-card">
+      <span class="jf-icon">🔔</span>
+      <h4>Automation</h4>
+      <p>Automate repetitive tasks — auto-assign issues, transition statuses when code is merged, notify teams of blockers, and more with no-code rules.</p>
+    </div>
+  </div>
+
+  <!-- Jira Advantages -->
+  <div class="reveal" style="margin-top:40px;">
+    <h3 style="font-family:var(--font-body);font-size:22px;font-weight:700;margin-bottom:20px;">Advantages of Jira in SEPM</h3>
+    <div class="jira-adv-grid">
+      <div class="jira-adv-card"><span class="icon">🎯</span><h4>Centralized Tracking</h4><p>Single source of truth for all project tasks, bugs, and progress.</p></div>
+      <div class="jira-adv-card"><span class="icon">📈</span><h4>Better Visibility</h4><p>Real-time dashboards show project health and team performance.</p></div>
+      <div class="jira-adv-card"><span class="icon">🤝</span><h4>Team Collaboration</h4><p>Everyone sees the same board — reducing miscommunication.</p></div>
+      <div class="jira-adv-card"><span class="icon">⚡</span><h4>Agile Support</h4><p>Built-in Scrum and Kanban workflows for modern development teams.</p></div>
+      <div class="jira-adv-card"><span class="icon">🔍</span><h4>Traceability</h4><p>Link requirements to user stories to test cases to bugs.</p></div>
+      <div class="jira-adv-card"><span class="icon">📱</span><h4>Accessible Anywhere</h4><p>Cloud-based and mobile-friendly — manage projects from anywhere.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <h3>🛍️ Meesho SEPM</h3>
+      <p>Software Engineering & Project Management study based on the Meesho e-commerce platform.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Pages</h4>
+      <ul>
+        <li><a href="SEPM.html">Home</a></li>
+        <li><a href="requirements.html">Requirements</a></li>
+        <li><a href="scheduling.html">Scheduling</a></li>
+        <li><a href="uml.html">UML Diagrams</a></li>
+        <li><a href="testing.html">Testing</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Project Info</h4>
+      <ul>
+        <li><a href="#">Subject: SEPM</a></li>
+        <li><a href="#">App: Meesho</a></li>
+        <li><a href="#">Student: [Your Name]</a></li>
+        <li><a href="#">Year: 2025</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 Meesho SEPM Project</span>
+    <span>Subject: Software Engineering &amp; Project Management</span>
+  </div>
+</footer>
+
+<button class="float-top" id="floatTop">↑</button>
+<script src="main.js"></script>
+</body>
+</html>

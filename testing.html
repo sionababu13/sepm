@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meesho SEPM — Software Testing</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.page-hero {
+  background: linear-gradient(135deg, rgba(255,107,129,0.07), rgba(231,29,54,0.05));
+  border-bottom: 1px solid rgba(255,107,129,0.1);
+  padding: 60px 48px;
+}
+.page-hero-inner { max-width: 1200px; margin: 0 auto; }
+.page-hero h1 { font-family: var(--font-head); font-size: clamp(36px,5vw,64px); font-weight: 900; margin-bottom: 16px; }
+.page-hero p { font-size: 18px; color: var(--text2); max-width: 600px; line-height: 1.7; }
+
+/* Definition cards */
+.def-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-bottom: 48px; }
+.def-glass {
+  background: var(--glass);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius);
+  padding: 36px;
+  box-shadow: var(--shadow);
+}
+.def-glass h3 { font-family: var(--font-body); font-size: 20px; font-weight: 700; margin-bottom: 14px; }
+.def-glass p { font-size: 15px; color: var(--text2); line-height: 1.7; margin-bottom: 12px; }
+
+/* Test case table */
+.test-case-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  font-size: 14px;
+}
+.test-case-table thead tr {
+  background: var(--grad1);
+  color: #fff;
+}
+.test-case-table thead th {
+  padding: 14px 18px;
+  font-family: var(--font-body);
+  font-weight: 700;
+  text-align: left;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+}
+.test-case-table tbody tr {
+  background: var(--glass);
+  border-bottom: 1px solid rgba(231,29,54,0.06);
+  transition: background 0.2s;
+}
+.test-case-table tbody tr:hover { background: var(--glass2); }
+.test-case-table td {
+  padding: 14px 18px;
+  color: var(--text2);
+  vertical-align: top;
+  line-height: 1.5;
+}
+.status-pass { background: rgba(255,107,129,0.1); color: var(--mint); border-radius: 6px; padding: 3px 10px; font-size: 12px; font-weight: 700; }
+.status-fail { background: rgba(231,29,54,0.1); color: var(--pink); border-radius: 6px; padding: 3px 10px; font-size: 12px; font-weight: 700; }
+
+/* TC components */
+.tc-components {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 16px;
+  margin: 32px 0;
+}
+.tc-comp {
+  background: var(--glass);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-sm);
+  padding: 24px;
+  box-shadow: 0 4px 16px rgba(231,29,54,0.06);
+  transition: transform 0.3s;
+}
+.tc-comp:hover { transform: translateY(-4px); }
+.tc-comp .tc-icon { font-size: 28px; margin-bottom: 12px; display: block; }
+.tc-comp h4 { font-family: var(--font-body); font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+.tc-comp p { font-size: 13px; color: var(--text2); line-height: 1.6; }
+
+/* Testing types timeline */
+.test-timeline { display: flex; flex-direction: column; gap: 0; position: relative; }
+.test-timeline::before {
+  content: '';
+  position: absolute;
+  left: 28px; top: 0; bottom: 0;
+  width: 2px;
+  background: linear-gradient(to bottom, #e71d36, #b91226, #ff6b81, #c0122a);
+}
+.test-step {
+  display: flex;
+  gap: 32px;
+  padding: 28px 0;
+  border-bottom: 1px solid rgba(231,29,54,0.06);
+  align-items: flex-start;
+}
+.test-step:last-child { border-bottom: none; }
+.step-num {
+  width: 58px; height: 58px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+  background: #fff;
+  border: 2px solid var(--border-glass);
+  box-shadow: var(--shadow);
+}
+.step-body { flex: 1; }
+.step-body h3 { font-family: var(--font-body); font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+.step-body > p { font-size: 15px; color: var(--text2); line-height: 1.7; margin-bottom: 12px; }
+
+.step-expand-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 18px;
+  border-radius: 50px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: var(--font-body);
+  cursor: pointer;
+  border: none;
+  background: rgba(231,29,54,0.08);
+  color: var(--violet);
+  transition: all 0.2s;
+}
+.step-expand-btn:hover { background: var(--grad1); color: #fff; }
+.step-extra { max-height: 0; overflow: hidden; transition: max-height 0.4s ease; }
+.step-extra.open { max-height: 500px; }
+.step-extra-content {
+  margin-top: 14px;
+  background: linear-gradient(135deg, rgba(231,29,54,0.05), rgba(255,107,129,0.03));
+  border-radius: 12px;
+  padding: 20px;
+  font-size: 14px;
+  color: var(--text2);
+  line-height: 1.7;
+}
+.step-extra-content ul { list-style: none; margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.step-extra-content li { padding-left: 18px; position: relative; }
+.step-extra-content li::before { content: '→'; position: absolute; left: 0; color: var(--violet); font-size: 12px; }
+
+@media(max-width:768px){
+  .page-hero{padding:40px 20px;}
+  .def-2col{grid-template-columns:1fr;}
+  .tc-components{grid-template-columns:1fr 1fr;}
+  .test-case-table{font-size:12px;}
+  .test-case-table td,.test-case-table th{padding:10px 12px;}
+}
+</style>
+</head>
+<body>
+<div class="bg-blobs">
+  <div class="blob blob-1" style="background:var(--grad3)"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+</div>
+
+<nav class="navbar">
+  <a href="SEPM.html" class="nav-brand">
+    <div class="nav-brand-icon">🛍️</div>
+    <span class="nav-brand-text">Meesho SEPM</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="SEPM.html">🏠 Home</a></li>
+    <li><a href="requirements.html">📋 Requirements</a></li>
+    <li><a href="scheduling.html">📅 Scheduling</a></li>
+    <li><a href="uml.html">🔷 UML</a></li>
+    <li><a href="testing.html">🧪 Testing</a></li>
+  </ul>
+  <button id="dmToggle" class="btn btn-glass" style="padding:8px 14px;font-size:16px;">🌙</button>
+</nav>
+
+<div class="page-hero">
+  <div class="page-hero-inner">
+    <div class="section-badge">🧪 Software Testing</div>
+    <h1>Testing &amp; <span class="gradient-text-3">Quality Assurance</span></h1>
+    <p>Systematically verifying that the Meesho application meets its requirements and functions correctly before delivery to users.</p>
+  </div>
+</div>
+
+<!-- WHAT IS TESTING -->
+<section class="section">
+  <div class="section-badge">🔍 01 — Foundation</div>
+  <h2 class="section-title">What is <span class="gradient-text">Software Testing?</span></h2>
+  <p class="section-subtitle">The process of evaluating a software system to identify defects, verify behavior, and ensure quality.</p>
+
+  <div class="def-2col reveal">
+    <div class="def-glass">
+      <div class="icon-box icon-box-mint">🧪</div>
+      <h3>Definition</h3>
+      <p>Software Testing is the process of executing a program or application with the intent of finding errors. It verifies that the actual results match expected results, ensuring the software is defect-free and meets specified requirements.</p>
+      <p>Testing is not just about finding bugs — it's about building confidence that the software works correctly, reliably, and securely for all users.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;">
+        <span class="chip chip-mint">Verification</span>
+        <span class="chip chip-cyan">Validation</span>
+        <span class="chip chip-violet">Quality Assurance</span>
+      </div>
+    </div>
+    <div class="def-glass">
+      <div class="icon-box icon-box-cyan">🎯</div>
+      <h3>Goals of Testing</h3>
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:12px;margin-top:8px;">
+        <li style="display:flex;gap:12px;font-size:15px;color:var(--text2);">
+          <span style="font-size:20px;">🐛</span>
+          <div><strong style="font-family:var(--font-body);">Find Defects</strong> — Identify bugs before they reach end users</div>
+        </li>
+        <li style="display:flex;gap:12px;font-size:15px;color:var(--text2);">
+          <span style="font-size:20px;">✅</span>
+          <div><strong style="font-family:var(--font-body);">Verify Requirements</strong> — Confirm all features work as specified</div>
+        </li>
+        <li style="display:flex;gap:12px;font-size:15px;color:var(--text2);">
+          <span style="font-size:20px;">🚀</span>
+          <div><strong style="font-family:var(--font-body);">Ensure Performance</strong> — App works under load and stress</div>
+        </li>
+        <li style="display:flex;gap:12px;font-size:15px;color:var(--text2);">
+          <span style="font-size:20px;">🔒</span>
+          <div><strong style="font-family:var(--font-body);">Validate Security</strong> — Protect user data and payment info</div>
+        </li>
+        <li style="display:flex;gap:12px;font-size:15px;color:var(--text2);">
+          <span style="font-size:20px;">😊</span>
+          <div><strong style="font-family:var(--font-body);">Improve UX</strong> — Ensure smooth, intuitive user experience</div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- TEST CASES -->
+<section class="section" style="padding-top:0;">
+  <div class="section-badge">📋 02 — Test Cases</div>
+  <h2 class="section-title">What is a <span class="gradient-text-2">Test Case?</span></h2>
+  <p class="section-subtitle">A Test Case is a documented set of conditions, inputs, and expected outputs used to verify a specific feature or requirement.</p>
+
+  <!-- TC Components -->
+  <div class="tc-components reveal">
+    <div class="tc-comp">
+      <span class="tc-icon">🆔</span>
+      <h4>Test Case ID</h4>
+      <p>A unique identifier (e.g., TC-001) used to reference and track each test case in the test suite.</p>
+    </div>
+    <div class="tc-comp">
+      <span class="tc-icon">📝</span>
+      <h4>Description</h4>
+      <p>Brief summary of what the test case validates — the feature or requirement being tested.</p>
+    </div>
+    <div class="tc-comp">
+      <span class="tc-icon">⌨️</span>
+      <h4>Input Data</h4>
+      <p>The data, conditions, or pre-conditions provided to the system before executing the test.</p>
+    </div>
+    <div class="tc-comp">
+      <span class="tc-icon">✅</span>
+      <h4>Expected Output</h4>
+      <p>What the system should produce when the test is executed — the correct, desired result.</p>
+    </div>
+    <div class="tc-comp">
+      <span class="tc-icon">📊</span>
+      <h4>Actual Output</h4>
+      <p>What the system actually produces when the test is run — compared against expected output.</p>
+    </div>
+    <div class="tc-comp">
+      <span class="tc-icon">🏁</span>
+      <h4>Pass / Fail Status</h4>
+      <p>Outcome of the test — Pass if actual matches expected, Fail if there is a discrepancy.</p>
+    </div>
+  </div>
+
+  <!-- Sample Test Cases -->
+  <div class="reveal" style="margin-top:32px;">
+    <h3 style="font-family:var(--font-body);font-size:22px;font-weight:700;margin-bottom:20px;">📋 Sample Test Cases — Meesho Application</h3>
+    <div style="background:var(--glass);backdrop-filter:blur(16px);border:1px solid var(--border-glass);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);">
+      <table class="test-case-table">
+        <thead>
+          <tr>
+            <th>TC ID</th>
+            <th>Description</th>
+            <th>Input</th>
+            <th>Expected Output</th>
+            <th>Actual Output</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>TC-001</strong></td>
+            <td>Valid user login</td>
+            <td>Email: user@test.com<br>Password: Pass@123</td>
+            <td>Login successful, redirect to home</td>
+            <td>Logged in, home page loaded</td>
+            <td><span class="status-pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td><strong>TC-002</strong></td>
+            <td>Invalid login credentials</td>
+            <td>Email: user@test.com<br>Password: wrongpass</td>
+            <td>Error message: "Invalid credentials"</td>
+            <td>Error message displayed</td>
+            <td><span class="status-pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td><strong>TC-003</strong></td>
+            <td>Search product by name</td>
+            <td>Search: "Kurti"</td>
+            <td>Displays list of Kurti products</td>
+            <td>Relevant products shown</td>
+            <td><span class="status-pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td><strong>TC-004</strong></td>
+            <td>Add product to cart</td>
+            <td>Select product → Click "Add to Cart"</td>
+            <td>Product added to cart, cart count +1</td>
+            <td>Product in cart, count updated</td>
+            <td><span class="status-pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td><strong>TC-005</strong></td>
+            <td>Place order with payment</td>
+            <td>Cart filled → Select UPI → Confirm</td>
+            <td>Order placed, confirmation shown</td>
+            <td>Order confirmed, email sent</td>
+            <td><span class="status-pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td><strong>TC-006</strong></td>
+            <td>Payment with invalid card</td>
+            <td>Card: 1234 5678 9012 (expired)</td>
+            <td>Payment failure error message</td>
+            <td>Error message displayed</td>
+            <td><span class="status-pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td><strong>TC-007</strong></td>
+            <td>Empty cart checkout attempt</td>
+            <td>Empty cart → Click Checkout</td>
+            <td>Warning: "Your cart is empty"</td>
+            <td>Warning shown, no order placed</td>
+            <td><span class="status-pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td><strong>TC-008</strong></td>
+            <td>User registration with existing email</td>
+            <td>Email already in database</td>
+            <td>"Email already registered" error</td>
+            <td>Duplicate error shown</td>
+            <td><span class="status-pass">PASS</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- TYPES OF TESTING -->
+<section class="section" style="padding-top:0;">
+  <div class="section-badge">🔬 03 — Types</div>
+  <h2 class="section-title">Types of <span class="gradient-text-3">Testing</span></h2>
+  <p class="section-subtitle">Click "Read More" on each testing type to see detailed explanation and Meesho-specific examples.</p>
+
+  <div class="test-timeline reveal">
+
+    <div class="test-step">
+      <div class="step-num">🔧</div>
+      <div class="step-body">
+        <h3 class="gradient-text">Unit Testing</h3>
+        <p>Tests individual functions, methods, or modules in isolation — the smallest testable piece of code. Performed by developers during development.</p>
+        <button class="step-expand-btn" onclick="this.nextElementSibling.classList.toggle('open');this.textContent=this.nextElementSibling.classList.contains('open')?'▲ Show Less':'▼ Read More'">▼ Read More</button>
+        <div class="step-extra">
+          <div class="step-extra-content">
+            <strong>How it works:</strong> Each unit (function/method) is tested with mock inputs to verify it produces the correct output, independent of other parts of the system.<br><br>
+            <strong>Meesho Examples:</strong>
+            <ul>
+              <li>Test <code>calculateDiscount()</code> function with different price inputs</li>
+              <li>Test <code>validateEmail()</code> returns true for valid and false for invalid emails</li>
+              <li>Test <code>addToCart()</code> correctly updates cart item count</li>
+              <li>Test <code>generateOrderID()</code> returns unique IDs each time</li>
+            </ul>
+            <br><strong>Tools:</strong> JUnit (Java), Jest (JavaScript), PyTest (Python), Mockito for mocking dependencies.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="test-step">
+      <div class="step-num">🔗</div>
+      <div class="step-body">
+        <h3 class="gradient-text-2">Integration Testing</h3>
+        <p>Tests how different modules work together as a group. Verifies that the interfaces and data flow between components function correctly.</p>
+        <button class="step-expand-btn" onclick="this.nextElementSibling.classList.toggle('open');this.textContent=this.nextElementSibling.classList.contains('open')?'▲ Show Less':'▼ Read More'">▼ Read More</button>
+        <div class="step-extra">
+          <div class="step-extra-content">
+            <strong>How it works:</strong> Individual units are combined and tested as a group. Focus is on the data flow and communication between integrated modules.<br><br>
+            <strong>Approaches:</strong>
+            <ul>
+              <li><strong>Top-Down:</strong> Start from the top-level module and test downward</li>
+              <li><strong>Bottom-Up:</strong> Start from lowest modules and build up</li>
+              <li><strong>Big Bang:</strong> Combine all modules and test at once</li>
+            </ul>
+            <strong>Meesho Examples:</strong>
+            <ul>
+              <li>Test if Login module correctly passes user data to Home module</li>
+              <li>Test if Cart module correctly communicates with Payment module</li>
+              <li>Test if Order module correctly triggers Notification module</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="test-step">
+      <div class="step-num">🖥️</div>
+      <div class="step-body">
+        <h3 class="gradient-text-3">System Testing</h3>
+        <p>Tests the complete, integrated system against the specified requirements. Validates the end-to-end flow of the entire application.</p>
+        <button class="step-expand-btn" onclick="this.nextElementSibling.classList.toggle('open');this.textContent=this.nextElementSibling.classList.contains('open')?'▲ Show Less':'▼ Read More'">▼ Read More</button>
+        <div class="step-extra">
+          <div class="step-extra-content">
+            <strong>How it works:</strong> The entire system is tested as a whole to ensure all functional and non-functional requirements are met. Conducted by the QA team in a test environment that mirrors production.<br><br>
+            <strong>Meesho Examples:</strong>
+            <ul>
+              <li>Full end-to-end flow: Register → Login → Search → Add to Cart → Checkout → Payment → Order Confirmation</li>
+              <li>Test on different devices (Android, iOS, Web browser)</li>
+              <li>Performance test: App handles 10,000 concurrent users</li>
+              <li>Security test: Attempt SQL injection on login form — should be blocked</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="test-step" style="border-bottom:none;">
+      <div class="step-num">👥</div>
+      <div class="step-body">
+        <h3 class="gradient-text-4">Acceptance Testing</h3>
+        <p>Final testing performed by the client or end users to verify the software meets business requirements and is ready for production deployment.</p>
+        <button class="step-expand-btn" onclick="this.nextElementSibling.classList.toggle('open');this.textContent=this.nextElementSibling.classList.contains('open')?'▲ Show Less':'▼ Read More'">▼ Read More</button>
+        <div class="step-extra">
+          <div class="step-extra-content">
+            <strong>Types:</strong>
+            <ul>
+              <li><strong>Alpha Testing:</strong> Conducted by internal team in a controlled environment</li>
+              <li><strong>Beta Testing:</strong> Conducted by real users in a real environment before final release</li>
+              <li><strong>UAT (User Acceptance Testing):</strong> Client formally accepts or rejects the system</li>
+            </ul>
+            <strong>Meesho Examples:</strong>
+            <ul>
+              <li>Beta release to 1,000 selected users to test the complete shopping experience</li>
+              <li>Business stakeholders verify all features match the original requirements</li>
+              <li>Resellers test the product listing and order management features</li>
+              <li>Sign-off meeting where client formally approves the product for launch</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATIC VS DYNAMIC -->
+<section class="section" style="padding-top:0;">
+  <div class="section-badge">⚡ 04 — Techniques</div>
+  <h2 class="section-title">Testing <span class="gradient-text">Techniques</span></h2>
+  <p class="section-subtitle">Different approaches to verifying software quality — static analysis without execution and dynamic testing with execution.</p>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;" class="reveal">
+    <div class="def-glass" style="border-top:4px solid var(--cyan);">
+      <div class="icon-box icon-box-cyan">📄</div>
+      <h3>Static Testing</h3>
+      <p>Reviewing code, documents, and designs WITHOUT executing the program. Includes walkthroughs, inspections, and code reviews.</p>
+      <div class="highlight-box">
+        <strong>Meesho Example:</strong> Code review of the payment module to ensure no hardcoded API keys or SQL injection vulnerabilities exist.
+      </div>
+    </div>
+    <div class="def-glass" style="border-top:4px solid var(--violet);">
+      <div class="icon-box icon-box-violet">⚡</div>
+      <h3>Dynamic Testing</h3>
+      <p>Executing the software with test inputs and observing outputs. Includes unit, integration, system, and acceptance testing.</p>
+      <div class="highlight-box">
+        <strong>Meesho Example:</strong> Running test cases for the login feature with valid/invalid credentials and verifying the system response each time.
+      </div>
+    </div>
+    <div class="def-glass" style="border-top:4px solid var(--pink);">
+      <div class="icon-box icon-box-pink">🔁</div>
+      <h3>Regression Testing</h3>
+      <p>Re-running existing test cases after code changes to ensure new features didn't break existing functionality.</p>
+      <div class="highlight-box">
+        <strong>Meesho Example:</strong> After adding a new "Wishlist" feature, re-run all cart and payment test cases to confirm nothing broke.
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <h3>🛍️ Meesho SEPM</h3>
+      <p>Software Engineering & Project Management study based on the Meesho e-commerce platform.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Pages</h4>
+      <ul>
+        <li><a href="SEPM.html">Home</a></li>
+        <li><a href="requirements.html">Requirements</a></li>
+        <li><a href="scheduling.html">Scheduling</a></li>
+        <li><a href="uml.html">UML Diagrams</a></li>
+        <li><a href="testing.html">Testing</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Project Info</h4>
+      <ul>
+        <li><a href="#">Subject: SEPM</a></li>
+        <li><a href="#">App: Meesho</a></li>
+        <li><a href="#">Student: [Your Name]</a></li>
+        <li><a href="#">Year: 2025</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 Meesho SEPM Project</span>
+    <span>Subject: Software Engineering &amp; Project Management</span>
+  </div>
+</footer>
+
+<button class="float-top" id="floatTop">↑</button>
+<script src="main.js"></script>
+</body>
+</html>
